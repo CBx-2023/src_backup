@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="openarm">
+    <xacro:arg name="initial_positions_file" default="initial_positions.yaml" />
+
+    <!-- Import openarm urdf file -->
+    <xacro:include filename="$(find openarm_description)/urdf/robot/openarm.bimanual.urdf" />
+
+    <!-- Import control_xacro -->
+    <xacro:include filename="openarm.ros2_control.xacro" />
+
+
+    <xacro:openarm_ros2_control name="FakeSystem" initial_positions_file="$(arg initial_positions_file)"/>
+
+    <link name="table">
+        <visual>
+        <origin xyz="0 0 0.1"/>   <!-- 几何中心放在 10 cm 处，总高 20 cm -->
+        <geometry>
+            <box size="0.6 0.4 0.2"/>   <!-- 长 60 cm、宽 40 cm、高 20 cm -->
+        </geometry>
+        <material name="table_color">
+            <color rgba="0.8 0.6 0.4 1"/>
+        </material>
+        </visual>
+        <collision>
+        <origin xyz="0 0 0.1"/>
+        <geometry>
+            <box size="0.6 0.4 0.2"/>
+        </geometry>
+        </collision>
+        <inertial>
+        <origin xyz="0 0 0.1"/>
+        <mass value="5"/>
+        <inertia ixx="0.05" ixy="0" ixz="0"
+                iyy="0.05" iyz="0"
+                izz="0.05"/>
+        </inertial>
+    </link>
+
+    <!-- 把桌子固接到 world，桌面离地 0.2 m -->
+    <joint name="table_to_world" type="fixed">
+        <parent link="world"/>
+        <child  link="table"/>
+        <origin xyz="0 0 0.2" rpy="0 0 0"/>
+    </joint>
+
+</robot>
